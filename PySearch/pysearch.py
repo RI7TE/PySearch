@@ -31,34 +31,10 @@ def handle_iter(i: typing.Any) -> str:
 def CAMO(x:str):
     return f'\x1b[32m\x1b[1m{x}\x1b[102m\x1b[0m'
 
-
-def parse_command(line: str):
-    lexer = shlex.shlex(line, posix=True)
-    lexer.whitespace_split = True
-    lexer.commenters = '#'
-    output = list(lexer)
-    in_brackets = False
-    for idx, char in enumerate(lexer):
-        print(f"Processing character: {char}")
-        if char == '{':
-            in_brackets = True
-            output[idx] = CAMO(char)
-            continue
-        if char == '}':
-            in_brackets = False
-            output[idx] = CAMO(char)
-            continue
-        if in_brackets and char.isalpha():
-            newchar = output.pop(idx)
-            output[idx] = CAMO(newchar)
-    return " ".join(output)
-
-
-
 def hunter(*msg):
     if len(msg) == 0:
         return "\n"
-    msg = parse_command(handle_iter(msg))
+    msg = CAMO(handle_iter(msg))
 
     print(msg)
     return msg
@@ -107,7 +83,7 @@ async def _search(search_term, search_path, verbose,search_extensions,system_fil
                     search_results.append(file_path)
                     break
     if verbose:
-        hunter(f"Found {CAMO(str(counter))}  {CAMO(search_term)} in {CAMO(str(len(search_results)))} files.")
+        hunter(f"Found {counter}  {search_term} in {len(search_results)} files.")
 
     return search_results
 
@@ -148,7 +124,7 @@ async def _recursive_search(search_term, recursive_path, verbose,search_extensio
                 break
     if verbose:
         hunter(
-            f"Found {CAMO(str(counter))}  {CAMO(search_term)} in {CAMO(str(len(search_results)))} files."
+            f"Found {counter}  {search_term} in {len(search_results)} files."
         )
     return search_results
 
@@ -177,7 +153,7 @@ def display_results(search_results, verbose):
             hunter("Enter the number of the file you want to open:")
             file_number = input()
         hunter(results[int(file_number)] if file_number.isdigit() and int(file_number) in results else "Invalid file number.")
-        return os.system(CAMO(shlex.quote(f"open {results[int(file_number)]}")))
+        return os.system(hunter(shlex.quote(f"open {results[int(file_number)]}")))
 
 
 async def search(
@@ -299,5 +275,4 @@ if __name__ == "__main__":
     #    sys.exit("Exiting the program.")
     #except FileNotFoundError as e:
     #    sys.exit(f"Error: {e}")
-
     pass
